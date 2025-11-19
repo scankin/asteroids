@@ -1,7 +1,10 @@
 import pygame 
+import sys
 from constants import *
-from logger import log_state
+from logger import log_state, log_event
 from player import *
+from asteroid import *
+from asteroidfield import *
 
 def main():
     print("Starting Asteroids!")
@@ -15,7 +18,20 @@ def main():
 
     x = SCREEN_WIDTH / 2
     y = SCREEN_HEIGHT / 2
+
+    # Initialising Groups
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable)
+
+    # Initialising Player
     player = Player(x, y, 10)
+    asteroid_field = AsteroidField()
+
     # Starting game loop
     number = True
     while number:
@@ -24,8 +40,17 @@ def main():
                 return
         log_state()
         screen.fill('black')
-        player.update(dt)
-        player.draw(screen)
+        
+        updatable.update(dt)
+        for obj in drawable:
+            obj.draw(screen)
+
+        for asteroid in asteroids:
+            if asteroid.collides_with(player):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
+
         pygame.display.flip()
         delta_time = clock.tick(60)
         dt = delta_time / 1000 # Converting delta time to secs
